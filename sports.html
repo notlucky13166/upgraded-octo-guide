@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Sports - Abbie Streams</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sport-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .sport-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .live-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .sport-filter {
+            transition: all 0.3s ease;
+        }
+        
+        .sport-filter:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .sport-filter.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+        
+        .match-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+        }
+        
+        .status-live {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+        
+        .status-upcoming {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid #3b82f6;
+        }
+        
+        .status-finished {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+            border: 1px solid #6b7280;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold gradient-text">Lukie Streams</div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-blue-300">Home</a>
+                    <a href="movies.html" class="nav-link text-white hover:text-blue-300">Movies</a>
+                    <a href="sports.html" class="nav-link text-blue-400 hover:text-blue-300">Live Sports</a>
+                    <a href="search.html" class="nav-link text-white hover:text-blue-300">Search</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="live-indicator w-2 h-2 bg-green-400 rounded-full"></div>
+                    <span class="text-sm text-gray-300">LIVE</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-20 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-4xl md:text-5xl font-black mb-4 gradient-text">Live Sports</h1>
+            <p class="text-xl text-gray-300">Watch live sports events from around the world</p>
+        </div>
+    </section>
+
+    <!-- Sports Filters -->
+    <section class="pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap gap-3" id="sport-filters">
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all active" data-sport="all">
+                    All Sports
+                </button>
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all" data-sport="football">
+                    <i class="fas fa-futbol mr-2"></i>Football
+                </button>
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all" data-sport="basketball">
+                    <i class="fas fa-basketball-ball mr-2"></i>Basketball
+                </button>
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all" data-sport="tennis">
+                    <i class="fas fa-table-tennis mr-2"></i>Tennis
+                </button>
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all" data-sport="cricket">
+                    <i class="fas fa-cricket mr-2"></i>Cricket
+                </button>
+                <button class="sport-filter px-4 py-2 rounded-lg border border-gray-600 hover:border-blue-500 transition-all" data-sport="boxing">
+                    <i class="fas fa-fist-raised mr-2"></i>Boxing
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Events -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Live & Upcoming Events</h2>
+                <div class="flex items-center space-x-4">
+                    <button id="refresh-events" class="glass-effect px-4 py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="sports-grid">
+                <!-- Sports events will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Stream Player Modal -->
+    <div id="stream-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-75 backdrop-blur-sm"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect rounded-lg max-w-4xl w-full">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 id="stream-title" class="text-xl font-bold gradient-text"></h2>
+                        <button id="close-stream" class="text-gray-400 hover:text-white text-2xl">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Video Player -->
+                    <div class="relative aspect-video bg-black rounded-lg overflow-hidden mb-4">
+                        <video id="stream-player" class="w-full h-full" controls>
+                            <source id="stream-source" src="" type="application/x-mpegURL">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div id="stream-loading" class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-white text-lg">
+                                <i class="fas fa-spinner fa-spin mr-2"></i>Loading stream...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stream Info -->
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-400">Sport:</span>
+                            <span id="stream-sport" class="ml-2"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400">Status:</span>
+                            <span id="stream-status" class="ml-2"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400">Time:</span>
+                            <span id="stream-time" class="ml-2"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-8 glass-effect mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-2xl font-bold gradient-text mb-4">Lukie Streams</div>
+            <p class="text-gray-400">&copy; 2024 Lukie Streams. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="sports.js"></script>
+</body>
+</html>

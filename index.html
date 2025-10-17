@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abbie Streams - Watch Movies & Live Sports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .hero-bg {
+            background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .movie-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .stream-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold gradient-text">Lukie Streams</div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-blue-400 hover:text-blue-300">Home</a>
+                    <a href="movies.html" class="nav-link text-white hover:text-blue-300">Movies</a>
+                    <a href="sports.html" class="nav-link text-white hover:text-blue-300">Live Sports</a>
+                    <a href="search.html" class="nav-link text-white hover:text-blue-300">Search</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="stream-indicator w-2 h-2 bg-green-400 rounded-full"></div>
+                    <span class="text-sm text-gray-300">LIVE</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-20 pb-16 hero-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-7xl font-black mb-6 gradient-text" id="hero-title">
+                    Lukie Streams
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto" id="hero-subtitle">
+                    Watch unlimited movies and live sports in stunning quality. 
+                    Your ultimate streaming destination.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="movies.html" class="glass-effect px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-600 transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-film mr-2"></i>Browse Movies
+                    </a>
+                    <a href="sports.html" class="glass-effect px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-600 transition-all duration-300 hover:scale-105">
+                        <i class="fas fa-trophy mr-2"></i>Live Sports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Content -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold mb-8 text-center scroll-reveal">Featured Content</h2>
+            
+            <!-- Featured Movies -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-semibold mb-6 scroll-reveal">Trending Movies</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="featured-movies">
+                    <!-- Movies will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Live Sports -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-semibold mb-6 scroll-reveal">Live Sports Events</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="live-sports">
+                    <!-- Sports events will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="movie-count">10,000+</div>
+                    <div class="text-gray-300">Movies</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="sports-count">500+</div>
+                    <div class="text-gray-300">Live Events</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="users-count">1M+</div>
+                    <div class="text-gray-300">Active Users</div>
+                </div>
+                <div class="scroll-reveal">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="quality-text">4K</div>
+                    <div class="text-gray-300">Ultra HD</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 glass-effect mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-2xl font-bold gradient-text mb-4">Lukie Streams</div>
+            <p class="text-gray-400">&copy; 2024 Lukie Streams. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

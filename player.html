@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch Now - Abbie Streams</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            background: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .video-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .quality-selector {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10;
+        }
+        
+        .controls-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 2rem 1rem 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .video-container:hover .controls-overlay {
+            opacity: 1;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 5;
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        
+        .volume-slider {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .volume-fill {
+            height: 100%;
+            background: #3b82f6;
+            width: 100%;
+            transition: width 0.1s ease;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold gradient-text">Lukie Streams</div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-blue-300">Home</a>
+                    <a href="movies.html" class="nav-link text-white hover:text-blue-300">Movies</a>
+                    <a href="sports.html" class="nav-link text-white hover:text-blue-300">Live Sports</a>
+                    <a href="search.html" class="nav-link text-white hover:text-blue-300">Search</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="fullscreen-btn" class="text-white hover:text-blue-300">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-16 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Video Player Section -->
+            <div class="mb-8">
+                <div class="video-container" id="video-container">
+                    <video id="video-player" class="video-player" controls>
+                        <source id="video-source" src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <!-- Quality Selector -->
+                    <div class="quality-selector">
+                        <select id="quality-select" class="glass-effect px-3 py-2 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="1080p">1080p</option>
+                            <option value="720p">720p</option>
+                            <option value="480p">480p</option>
+                            <option value="360p">360p</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Loading Overlay -->
+                    <div id="loading-overlay" class="loading-overlay">
+                        <div class="text-center">
+                            <i class="fas fa-spinner spinner text-4xl text-blue-500 mb-4"></i>
+                            <p>Loading video...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Info Section -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Main Content -->
+                <div class="lg:col-span-2">
+                    <div class="glass-effect rounded-lg p-6">
+                        <h1 id="content-title" class="text-3xl font-bold mb-4 gradient-text">Loading...</h1>
+                        
+                        <div class="flex items-center space-x-6 mb-6">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span id="content-rating">N/A</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-calendar text-gray-400"></i>
+                                <span id="content-year">N/A</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-gray-400"></i>
+                                <span id="content-duration">N/A</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold mb-2">Overview</h3>
+                            <p id="content-overview" class="text-gray-300 leading-relaxed">
+                                Loading content information...
+                            </p>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-2">Genres</h4>
+                                <div id="content-genres" class="flex flex-wrap gap-2">
+                                    <!-- Genre tags will be added here -->
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Cast</h4>
+                                <div id="content-cast" class="text-gray-300">
+                                    Loading cast information...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="glass-effect rounded-lg p-6">
+                        <h3 class="text-xl font-semibold mb-4">Related Content</h3>
+                        <div id="related-content" class="space-y-4">
+                            <!-- Related content will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect rounded-lg p-6 mt-6">
+                        <h3 class="text-xl font-semibold mb-4">Stream Quality</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span>Current Quality</span>
+                                <span id="current-quality" class="text-blue-400">720p</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Buffer Health</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-16 h-2 bg-gray-600 rounded-full overflow-hidden">
+                                        <div id="buffer-bar" class="h-full bg-green-400 w-3/4"></div>
+                                    </div>
+                                    <span class="text-green-400 text-sm">75%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Connection Speed</span>
+                                <span class="text-green-400">Excellent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-8 glass-effect mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-2xl font-bold gradient-text mb-4">Lukie Streams</div>
+            <p class="text-gray-400">&copy; 2024 Lukie Streams. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - Abbie Streams</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .search-type-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .search-type-btn.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+        
+        .search-type-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold gradient-text">Lukie Streams</div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-blue-300">Home</a>
+                    <a href="movies.html" class="nav-link text-white hover:text-blue-300">Movies</a>
+                    <a href="sports.html" class="nav-link text-white hover:text-blue-300">Live Sports</a>
+                    <a href="search.html" class="nav-link text-blue-400 hover:text-blue-300">Search</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span class="text-sm text-gray-300">LIVE</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-20 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-black mb-4 gradient-text">Search</h1>
+            <p class="text-xl text-gray-300">Find your favorite movies and sports events</p>
+        </div>
+    </section>
+
+    <!-- Search Interface -->
+    <section class="pb-8">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Search Type Selection -->
+            <div class="flex justify-center mb-6">
+                <div class="flex rounded-lg border border-gray-600 overflow-hidden">
+                    <button id="search-all" class="search-type-btn px-6 py-3 border-r border-gray-600 active">
+                        <i class="fas fa-search mr-2"></i>All
+                    </button>
+                    <button id="search-movies" class="search-type-btn px-6 py-3 border-r border-gray-600">
+                        <i class="fas fa-film mr-2"></i>Movies
+                    </button>
+                    <button id="search-sports" class="search-type-btn px-6 py-3">
+                        <i class="fas fa-trophy mr-2"></i>Sports
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="relative mb-8">
+                <input 
+                    type="text" 
+                    id="main-search" 
+                    placeholder="Search for movies, sports events, teams..." 
+                    class="w-full px-6 py-4 pl-16 glass-effect rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                <i class="fas fa-search absolute left-6 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl"></i>
+                <button id="search-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-all">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+            <!-- Quick Filters -->
+            <div class="flex flex-wrap gap-3 justify-center mb-8" id="quick-filters">
+                <button class="quick-filter px-4 py-2 glass-effect rounded-lg hover:bg-blue-600 transition-all" data-filter="trending">
+                    🔥 Trending
+                </button>
+                <button class="quick-filter px-4 py-2 glass-effect rounded-lg hover:bg-blue-600 transition-all" data-filter="new">
+                    ✨ New Releases
+                </button>
+                <button class="quick-filter px-4 py-2 glass-effect rounded-lg hover:bg-blue-600 transition-all" data-filter="live">
+                    📺 Live Now
+                </button>
+                <button class="quick-filter px-4 py-2 glass-effect rounded-lg hover:bg-blue-600 transition-all" data-filter="top-rated">
+                    ⭐ Top Rated
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Results -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Results Header -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Search Results</h2>
+                <div class="flex items-center space-x-4">
+                    <span id="results-count" class="text-gray-400">0 results</span>
+                    <select id="results-sort" class="px-4 py-2 glass-effect rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="relevance">Most Relevant</option>
+                        <option value="newest">Newest First</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="alphabetical">A-Z</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loading-state" class="text-center py-12 hidden">
+                <i class="fas fa-spinner loading-spinner text-4xl text-blue-500 mb-4"></i>
+                <p class="text-gray-400">Searching...</p>
+            </div>
+            
+            <!-- No Results State -->
+            <div id="no-results" class="text-center py-12 hidden">
+                <i class="fas fa-search text-4xl text-gray-500 mb-4"></i>
+                <h3 class="text-xl font-semibold mb-2">No results found</h3>
+                <p class="text-gray-400">Try adjusting your search terms or filters</p>
+            </div>
+            
+            <!-- Results Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="results-grid">
+                <!-- Results will be loaded here -->
+            </div>
+            
+            <!-- Load More Button -->
+            <div class="text-center mt-12">
+                <button id="load-more-results" class="glass-effect px-8 py-3 rounded-lg font-semibold hover:bg-blue-600 transition-all duration-300 hover:scale-105 hidden">
+                    Load More Results
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 glass-effect mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-2xl font-bold gradient-text mb-4">Lukie Streams</div>
+            <p class="text-gray-400">&copy; 2024 Lukie Streams. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="search.js"></script>
+</body>
+</html>
